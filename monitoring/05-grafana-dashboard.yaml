@@ -45,7 +45,7 @@ data:
           "type": "prometheus",
           "uid": "prometheus"
          },
-         "expr": "kube_deployment_status_replicas_available{namespace=\"cats-dogs-prod\",deployment=\"cats-vs-dogs\"} or vector(0)",
+         "expr": "sum(kube_deployment_status_replicas_available{namespace=\"cats-dogs-prod\",deployment=\"cats-vs-dogs\"}) or vector(0)",
          "legendFormat": "",
          "refId": "A",
          "instant": true
@@ -284,7 +284,7 @@ data:
           "type": "prometheus",
           "uid": "prometheus"
          },
-         "expr": "count(ALERTS{alertstate=\"firing\",namespace=\"cats-dogs-prod\"}) or vector(0)",
+         "expr": "count(ALERTS{alertstate=\"firing\",namespace=\"cats-dogs-prod\",alertname=~\"CatsVsDogs.*\"}) or vector(0)",
          "legendFormat": "",
          "refId": "A",
          "instant": true
@@ -722,7 +722,7 @@ data:
           "type": "prometheus",
           "uid": "prometheus"
          },
-         "expr": "ALERTS{namespace=\"cats-dogs-prod\"}",
+         "expr": "ALERTS{namespace=\"cats-dogs-prod\",alertname=~\"CatsVsDogs.*\"}",
          "legendFormat": "",
          "refId": "A",
          "instant": true,

@@ -17,8 +17,8 @@ spec:
           command: ["node", "scripts/traffic.js"]
           env:
             - { name: TARGET, value: "http://cats-vs-dogs" }
-            - { name: WORKERS, value: "16" }
-            - { name: SECONDS, value: "240" }
-            - { name: BURN_MS, value: "150" }
+            - { name: WORKERS, value: "32" }
+            - { name: SECONDS, value: "300" }
+            - { name: BURN_MS, value: "400" }
           resources:
             limits: { cpu: 500m, memory: 128Mi }

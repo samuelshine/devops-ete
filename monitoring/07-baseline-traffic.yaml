@@ -1,0 +1,22 @@
+# Normal background traffic (2 users for an hour) so the dashboard has a steady baseline.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: traffic-baseline
+  namespace: cats-dogs-prod
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: traffic
+          image: samuelshine/cats-vs-dogs:2.0.0
+          command: ["sh", "-c", "while true; do node scripts/traffic.js; sleep 1; done"]
+          env:
+            - { name: TARGET, value: "http://cats-vs-dogs" }
+            - { name: WORKERS, value: "1" }
+            - { name: SECONDS, value: "3600" }
+          resources:
+            limits: { cpu: 100m, memory: 96Mi }

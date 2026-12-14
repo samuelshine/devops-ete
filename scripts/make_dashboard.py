@@ -36,11 +36,11 @@ MEM_LIM = f'sum by (pod) (kube_pod_container_resource_limits{{{WEB},resource="me
 AVAIL = f'kube_deployment_status_replicas_available{{{NS},deployment="cats-vs-dogs"}}'
 G, R, O, B = 'green', 'red', 'orange', 'blue'
 panels = [
-  panel('stat', 'Pods available', 0, 0, 4, 4, [(f'{AVAIL} or vector(0)', '')], thresholds=[(None, R), (1, O), (2, G)]),
+  panel('stat', 'Pods available', 0, 0, 4, 4, [(f'sum({AVAIL}) or vector(0)', '')], thresholds=[(None, R), (1, O), (2, G)]),
   panel('stat', 'Requests / sec', 4, 0, 4, 4, [(f'sum(rate(http_requests_total{{{NS}}}[1m])) or vector(0)', '')], unit='reqps', thresholds=[(None, B)]),
   panel('stat', 'Max CPU (% of limit)', 8, 0, 4, 4, [(f'max({CPU} / {CPU_LIM}) or vector(0)', '')], unit='percentunit', thresholds=[(None, G), (0.6, O), (0.8, R)]),
   panel('stat', 'Max memory', 12, 0, 4, 4, [(f'max({MEM}) or vector(0)', '')], unit='bytes', thresholds=[(None, G), (100 * 1024 * 1024, O)]),
-  panel('stat', 'Firing alerts', 16, 0, 4, 4, [(f'count(ALERTS{{alertstate="firing",{NS}}}) or vector(0)', '')], thresholds=[(None, G), (1, R)]),
+  panel('stat', 'Firing alerts', 16, 0, 4, 4, [(f'count(ALERTS{{alertstate="firing",{NS},alertname=~"CatsVsDogs.*"}}) or vector(0)', '')], thresholds=[(None, G), (1, R)]),
   panel('stat', 'Version live', 20, 0, 4, 4, [(f'count by (version) (cvd_app_info{{{NS}}})', 'v{{version}}')], thresholds=[(None, B)], names=True),
 
   panel('timeseries', 'Request rate by route', 0, 4, 12, 8, [(f'sum by (route) (rate(http_requests_total{{{NS}}}[1m]))', '{{route}}')], unit='reqps', axis={'min': 0}),
@@ -57,7 +57,7 @@ panels = [
   panel('timeseries', 'Votes per minute', 12, 20, 12, 8,
         [(f'sum by (animal) (rate(cvd_votes_total{{{NS}}}[1m])) * 60', '{{animal}}')], axis={'min': 0}),
 
-  panel('table', 'Alerts (pending and firing)', 0, 28, 24, 7, [(f'ALERTS{{{NS}}}', '')], novalue='No alerts pending or firing',
+  panel('table', 'Alerts (pending and firing)', 0, 28, 24, 7, [(f'ALERTS{{{NS},alertname=~"CatsVsDogs.*"}}', '')], novalue='No alerts pending or firing',
         extra={'transformations': [{'id': 'organize', 'options': {
             'excludeByName': {'Time': True, 'Value': True, '__name__': True, 'namespace': True, 'container': True, 'endpoint': True,
                               'instance': True, 'job': True, 'service': True, 'prometheus': True, 'team': True},

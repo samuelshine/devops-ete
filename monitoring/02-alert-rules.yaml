@@ -27,16 +27,27 @@ spec:
     - name: cats-vs-dogs.resources
       rules:
         - alert: CatsVsDogsHighCPU
+          # usage above 80% of the CPU limit, or the kernel throttling the pod
+          # in more than half of its CPU periods (it is pinned at the limit)
           expr: |
-            sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="cats-dogs-prod", container="web"}[1m]))
-            /
-            sum by (pod) (kube_pod_container_resource_limits{namespace="cats-dogs-prod", container="web", resource="cpu"})
-            > 0.8
+            (
+              sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="cats-dogs-prod", container="web"}[1m]))
+              /
+              sum by (pod) (kube_pod_container_resource_limits{namespace="cats-dogs-prod", container="web", resource="cpu"})
+              > 0.8
+            )
+            or
+            (
+              sum by (pod) (rate(container_cpu_cfs_throttled_periods_total{namespace="cats-dogs-prod", container="web"}[1m]))
+              /
+              sum by (pod) (rate(container_cpu_cfs_periods_total{namespace="cats-dogs-prod", container="web"}[1m]))
+              > 0.5
+            )
           for: 1m
           labels: { severity: warning, team: operations, namespace: cats-dogs-prod }
           annotations:
-            summary: "Pod {{ $labels.pod }} is using {{ $value | humanizePercentage }} of its CPU limit."
-            description: "CPU above 80% of the 250m limit for over 1 minute; the pod is being throttled and responses slow down."
+            summary: "Pod {{ $labels.pod }} is CPU-saturated at its 250m limit."
+            description: "CPU use is above 80% of the limit, or the pod is throttled in over half of its CPU periods, for over 1 minute. Responses slow down."
         - alert: CatsVsDogsHighMemory
           expr: |
             sum by (pod) (container_memory_working_set_bytes{namespace="cats-dogs-prod", container="web"})
