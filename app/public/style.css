@@ -49,13 +49,12 @@ body::before { /* fade the dot grid behind content */
 
 /* tug of war bar: --cat is the cat share */
 .tug-bar {
-  position: relative;
+  position: relative; overflow: visible;
   display: grid;
   grid-template-columns: var(--cat) 1fr;
   height: 72px;
   border: var(--edge);
   border-radius: 999px;
-  overflow: hidden;
   box-shadow: var(--pop);
   background: var(--tang);
   transition: grid-template-columns 0.6s cubic-bezier(.3, 1.4, .5, 1);
@@ -66,13 +65,14 @@ body::before { /* fade the dot grid behind content */
   font-weight: 800; font-size: 1.15rem; color: #fff;
   white-space: nowrap; min-width: 0;
 }
-.tug-cat { background: var(--grape); border-right: var(--edge); }
+.tug-cat { background: var(--grape); border-right: var(--edge); border-radius: 999px 0 0 999px; }
+.tug-dog { border-radius: 0 999px 999px 0; }
 .tug-dog { justify-content: flex-end; }
 .tug-bar b { font-size: 1.9rem; letter-spacing: -0.03em; }
 .seam {
   position: absolute; top: 50%; left: var(--cat);
-  transform: translate(-50%, -50%) rotate(-3deg);
-  padding: 4px 12px; border: var(--edge); border-radius: 10px;
+  top: -18px; transform: translateX(-50%) rotate(-4deg);
+  padding: 4px 12px; box-shadow: 3px 3px 0 var(--ink); border: var(--edge); border-radius: 10px;
   background: #fff; font-weight: 800; font-size: 0.95rem; white-space: nowrap;
   transition: left 0.6s cubic-bezier(.3, 1.4, .5, 1);
 }
@@ -107,7 +107,7 @@ body::before { /* fade the dot grid behind content */
 .toast { min-height: 1.6em; margin: 22px 0 0; font-weight: 600; text-align: center; }
 
 .lower { display: grid; grid-template-columns: 1fr; gap: 26px; margin-top: 18px; }
-.lower:has(.feed:not([hidden])) { grid-template-columns: 1fr 1.25fr; }
+.lower:has(.feed:not([hidden])) { grid-template-columns: 1fr 1.5fr; }
 .feed h2 { margin: 0 0 10px; font-size: 1.25rem; }
 .feed ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .feed li { display: flex; gap: 10px; align-items: baseline; font-size: 0.98rem; }

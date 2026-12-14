@@ -1,0 +1,22 @@
+# Simulated user traffic: workers vote and load the page against the Service.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: traffic
+  namespace: cats-dogs
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: traffic
+          image: samuelshine/cats-vs-dogs:1.0.0
+          command: ["node", "scripts/traffic.js"]
+          env:
+            - { name: TARGET, value: "http://cats-vs-dogs" }
+            - { name: WORKERS, value: "8" }
+            - { name: SECONDS, value: "70" }
+          resources:
+            limits: { cpu: 300m, memory: 128Mi }

@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toLocaleString('en-IN');
+const ago = (t) => { const s = Math.max(1, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s}s ago` : `${Math.round(s / 60)}m ago`; };
 
 function render(s) {
   const { cats, dogs } = s.counts;
@@ -17,6 +18,13 @@ function render(s) {
   $('ver').textContent = s.version;
   $('storage').textContent = s.storage === 'redis' ? 'redis (shared by all pods)' : 'memory (this pod only)';
   $('env').textContent = s.env;
+  // v2: who is ahead, pinned on the seam of the bar
+  const gap = Math.abs(cats - dogs);
+  $('seam').hidden = false;
+  $('seam').textContent = gap === 0 ? 'dead heat' : `${cats > dogs ? 'cats' : 'dogs'} up by ${fmt(gap)}`;
+  // v2: live feed of the latest votes and the pod that took each one
+  $('feed-wrap').hidden = false;
+  $('feed').innerHTML = s.recent.map((v) => `<li>${v.animal === 'cats' ? '🐈' : '🐕'} <b>team ${v.animal === 'cats' ? 'cat' : 'dog'}</b><span>${ago(v.at)} via ${v.pod.split('-').slice(-1)[0]}</span></li>`).join('') || '<li>no votes yet. be the first.</li>';
   document.title = `${s.title.toLowerCase()} · ${catPct}–${100 - catPct}`;
 }
 
