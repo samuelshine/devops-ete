@@ -19,6 +19,9 @@ URL = {
  'prom-rules-ok': 'localhost:9095/alerts?search=CatsVsDogs', 'grafana-final': 'localhost:3005/d/cats-vs-dogs',
  'grafana-spike': 'localhost:3005/d/cats-vs-dogs', 'grafana-down': 'localhost:3005/d/cats-vs-dogs',
  'prom-cpu-firing': 'localhost:9095/alerts?search=CatsVsDogs&state=firing', 'prom-down-firing': 'localhost:9095/alerts?search=CatsVsDogsDown',
+ 'q3-gh-repo-q3': 'github.com/samuelshine/devops-ete-q3', 'q3-pr-merged-end': 'github.com/samuelshine/devops-ete-q3/pull/1',
+ 'q3-gh-actions-q3': 'github.com/samuelshine/devops-ete-q3/actions', 'q3-gh-run-q3': 'github.com/samuelshine/devops-ete-q3/actions/runs/49209928011',
+ 'q3-dockerhub-q3': 'hub.docker.com/r/samuelshine/name-my-pet/tags', 'q3-app-q3': 'localhost:8130/', 'q3-app-q3-dbdown': 'localhost:8130/',
  'am-spike': 'localhost:9097/#/alerts', 'am-down': 'localhost:9097/#/alerts', 'inbox-spike': 'localhost:8113/', 'inbox-final': 'localhost:8113/',
 }
 reg = ImageFont.truetype('/System/Library/Fonts/Menlo.ttc', 26, index=0)
@@ -46,13 +49,15 @@ def terminal(name, out):
         while len(l) > MAXC: lines.append(l[:MAXC]); l = '  ' + l[MAXC:]
         lines.append(l)
     cols = max(60, max(len(l) for l in lines))
-    img, d = frame(int(PAD * 2 + cols * CW), BAR + PAD * 2 + LH * len(lines), 'samuel — devops-ete — zsh')
+    folder = 'devops-ete-q3' if name.startswith('q3-') else 'devops-ete'
+    img, d = frame(int(PAD * 2 + cols * CW), BAR + PAD * 2 + LH * len(lines), f'samuel — {folder} — zsh')
     y = BAR + PAD
     for l in lines:
-        if l.startswith(PROMPT):
+        m = re.match(r'^samuel@macbook (\S+) % ', l)
+        if m:
             d.text((PAD, y), 'samuel@macbook', font=bold, fill=GREEN)
-            d.text((PAD + CW * 14, y), ' devops-ete %', font=bold, fill=BLUE)
-            d.text((PAD + CW * 27, y), l[len(PROMPT) - 1:], font=bold, fill=FG)
+            d.text((PAD + CW * 14, y), f' {m.group(1)} %', font=bold, fill=BLUE)
+            d.text((PAD + CW * (17 + len(m.group(1))), y), l[m.end() - 1:], font=bold, fill=FG)
         else:
             col = FG
             if re.search(r'(✔|successfully|Succeeded|SUCCESS|deployed|Running|Complete| yes$|metrics: ok|200 )', l): col = GREEN
@@ -117,10 +122,11 @@ def table(rows, widths):
     doc.add_paragraph()
 
 p('DevOps End Term Examination', style='Title')
-p('Cats vs Dogs on Kubernetes: Helm, CI/CD and monitoring', size=13)
+p('Cats vs Dogs on Kubernetes (Q1, Q2) and Name My Pet with Docker Compose (Q3)', size=13)
 table([['Field', 'Details'], ['Name', 'Samuel Shine'], ['Roll Number', '2547149'], ['Subject', 'DevOps'],
        ['Programme', 'MCA, Christ University'], ['Date', '14 December 2026'],
-       ['GitHub', 'https://github.com/samuelshine/devops-ete'], ['Docker Hub', 'https://hub.docker.com/r/samuelshine/cats-vs-dogs']], [1.6, 4.6])
+       ['GitHub (Q1, Q2)', 'https://github.com/samuelshine/devops-ete'], ['Docker Hub (Q1, Q2)', 'https://hub.docker.com/r/samuelshine/cats-vs-dogs'],
+       ['GitHub (Q3)', 'https://github.com/samuelshine/devops-ete-q3'], ['Docker Hub (Q3)', 'https://hub.docker.com/r/samuelshine/name-my-pet']], [1.6, 4.6])
 p('Setup', style='Heading1')
 for t in INTRO: p(t)
 
@@ -141,8 +147,12 @@ for it in CONTENT:
         if h / w * width > 8.0: width = 8.0 * w / h
         para = doc.add_paragraph(); para.alignment = WD_ALIGN_PARAGRAPH.CENTER
         para.add_run().add_picture(path, width=Inches(width)); para.paragraph_format.space_after = Pt(12)
-    elif it[0] == 'observed':
-        p('Observed behaviour', bold=True, after=4)
-        for t in OBSERVED: p(t)
 
+p('Observed behaviour', style='Heading1')
+for head, points in OBSERVED.items():
+    p(head, style='Heading2')
+    for t in points:
+        assert len(t.split()) <= 12 and t.count('. ') == 0, t
+        para = doc.add_paragraph(); para.add_run('•  ' + t)
+        pf = para.paragraph_format; pf.space_after = Pt(2); pf.left_indent = Inches(0.3); pf.first_line_indent = Inches(-0.18)
 out = os.path.join(ROOT, 'DevOps_ETE_Samuel_Shine.docx'); doc.save(out); print(out, len(rendered), 'screenshots')

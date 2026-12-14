@@ -7,6 +7,7 @@ INTRO = [
     'Everything runs on Docker Desktop Kubernetes (v1.34, three nodes).',
     'Question 1 uses the namespace cats-dogs with plain kubectl. The Helm release, the CI/CD pipeline and '
     'the monitoring use cats-dogs-prod. Jenkins deploys to its own namespace, cats-dogs-jenkins.',
+    'Question 3 is a separate app with its own repository, covered in its own section.',
 ]
 
 CONTENT = [
@@ -188,19 +189,97 @@ CONTENT = [
     ('shot', '@am-down', 'Critical CatsVsDogsDown alert in Alertmanager.'),
     ('shot', '@grafana-down', 'Dashboard during the outage: no pods available.'),
     ('shot', '2b4-restore', 'Replicas restored; the inbox shows every firing and resolved message.'),
-    ('observed', ),
+    ('h1', 'Question 3: Node.js app with Git, GitHub Actions and Docker Compose'),
+    ('p', 'Name My Pet is a separate app with its own repository. People suggest pet names and upvote them; '
+          'Express serves the page and API, and MongoDB stores the names.'),
+    ('p', 'GitHub: https://github.com/samuelshine/devops-ete-q3. Docker Hub: https://hub.docker.com/r/samuelshine/name-my-pet.'),
+
+    ('q', '3.1', 'Configure Git locally and connect to GitHub'),
+    ('p', 'Git was set up for this repository only with git config --local. The e-mail is the GitHub no-reply '
+          'address, so a personal address never ends up in public commits. gh repo create added the origin remote, '
+          'and the first push set main to track it.'),
+    ('shot', 'q3-3-1-git', 'Local Git config, first commit, new repository and first push.'),
+    ('shot', '@q3-gh-repo-q3', 'The repository on GitHub.'),
+
+    ('q', '3.2', 'Feature branch, code change and pull request'),
+    ('p', 'feature/podium adds a top-3 podium above the board and bumps the version to 1.1.0. The branch was pushed, '
+          'a pull request opened, both CI checks passed, and the PR was merged with a merge commit.'),
+    ('shot', 'q3-3-2-branch', 'Branch created, change committed and pushed.'),
+    ('shot', 'q3-3-2-pr', 'Pull request opened, checks passed, merged into main.'),
+    ('shot', '@q3-pr-merged-end', 'Pull request #1 merged with two checks passed.'),
+    ('note', 'The version bump used sed, which also changed the unpipe entry in package-lock.json. '
+             'CI still passed, but the lockfile was fixed in commit c8f61b8.'),
+
+    ('q', '3.3', 'GitHub Actions workflow on push'),
+    ('p', '.github/workflows/ci.yml runs on every push to any branch and on pull requests into main.'),
+    ('shot', 'q3-y3-workflow', 'CI workflow file.'),
+    ('shot', '@q3-gh-actions-q3', 'Five runs: pushes to main, the branch push and the PR.'),
+
+    ('q', '3.4', 'Install dependencies and check the build'),
+    ('p', 'The job runs npm ci, the four unit tests, npm run build and a docker build. The build script checks every '
+          'source file parses and writes dist/ with build-info.json.'),
+    ('shot', 'q3-3-4-log', 'CI log: install, tests, build check and Docker build.'),
+    ('shot', '@q3-gh-run-q3', 'Successful workflow run on main.'),
+
+    ('q', '3.5', 'Dockerfile'),
+    ('p', 'A two-stage Dockerfile: the first stage installs production dependencies and runs the build check, the second '
+          'copies only dist/ and node_modules into a node:22-alpine image that runs as the non-root node user. '
+          'It also has a health check on /healthz.'),
+    ('shot', 'q3-y3-dockerfile', 'Dockerfile.'),
+
+    ('q', '3.6', 'Build, tag and push to Docker Hub'),
+    ('shot', 'q3-3-6-build', 'Image built as 1.1.0 and tagged latest.'),
+    ('shot', 'q3-3-6-push', 'Both tags pushed to Docker Hub.'),
+    ('shot', '@q3-dockerhub-q3', 'Docker Hub shows tags latest and 1.1.0.'),
+
+    ('q', '3.7', 'docker-compose.yml with MongoDB'),
+    ('p', 'The compose file runs the app image from Docker Hub and mongo:7. The app waits for MongoDB to pass its '
+          'health check, and only the app port (8130) is published to the host.'),
+    ('shot', 'q3-y3-compose', 'docker-compose.yml.'),
+
+    ('q', '3.8', 'Networking and persistent storage'),
+    ('p', 'Both containers join the bridge network petnet, where the app reaches MongoDB by the name mongo. '
+          'MongoDB keeps its data in the named volume mongo-data, so names survive the containers being removed.'),
+    ('shot', 'q3-3-8-network', 'petnet network, DNS for mongo, no host port for MongoDB.'),
+    ('note', 'Port 27017 on this Mac answers, but that is a separate local mongod. docker port shows the container publishes nothing.'),
+    ('shot', 'q3-3-8-volume', 'Ten names survive docker compose down and up.'),
+
+    ('q', '3.9', 'Start the containers and verify'),
+    ('shot', 'q3-3-9-up', 'Stack started; status and top names answered from MongoDB.'),
+    ('shot', 'q3-3-9-ps', 'Running containers, both healthy.'),
+    ('shot', '@q3-app-q3', 'Name My Pet running at localhost:8130.'),
+    ('p', 'Two conditions were simulated: 1,000 requests from 25 parallel clients, and MongoDB being stopped.'),
+    ('shot', 'q3-3-9-load', '1,000 parallel requests, all returned 200.'),
+    ('shot', 'q3-3-9-dbfail', 'MongoDB stopped: API returns 503; restarted: data back.'),
+    ('shot', '@q3-app-q3-dbdown', 'The page shows the database as unreachable.'),
 ]
 
-OBSERVED = [
-    'Under the spike both pods hit their 250m CPU limit. Node.js runs requests on one thread, so '
-    'the CPU work blocked everything else, including the health checks. Liveness probes timed out and Kubernetes '
-    'restarted each pod twice, readiness probes took pods out of the Service, and for a while only one pod was available. '
-    'Throughput fell from about 90 to about 5 requests per second, p95 latency rose to about 800 ms, a simple /api/state '
-    'call took 7.7 seconds, and 1,679 of 5,517 spike requests failed. This matches the reported problem: the app slows down '
-    'and drops out during heavy traffic. HighCPU and PodRestarting reached the inbox within about 2 minutes and resolved '
-    'about a minute after the load stopped.',
-    'During the outage the Service had no endpoints and every request failed. CatsVsDogsDown went from pending to firing '
-    'after 30 seconds and the critical notification reached the inbox; it resolved once the two pods came back.',
-    'Fixes suggested by the data: a HorizontalPodAutoscaler on CPU, a higher CPU limit, and a liveness probe with a '
-    'longer timeout so a busy pod is not restarted while it is still working.',
-]
+OBSERVED = {
+    'Question 2.b: monitoring': [
+        'Under the spike, both pods hit their 250m CPU limit.',
+        'Node.js runs on one thread, so CPU work blocked health checks.',
+        'Liveness probes timed out and Kubernetes restarted each pod twice.',
+        'Throughput fell from about 90 to 5 requests per second.',
+        'p95 latency rose to about 800 ms.',
+        'One /api/state call took 7.7 seconds during the spike.',
+        '1,679 of 5,517 spike requests failed.',
+        'HighCPU and PodRestarting reached the inbox within two minutes.',
+        'Both alerts resolved about a minute after the load stopped.',
+        'Scaling to zero left the Service with no endpoints.',
+        'CatsVsDogsDown fired after 30 seconds and resolved on recovery.',
+        'An autoscaler and a longer liveness timeout would prevent these restarts.',
+    ],
+    'Question 3: Name My Pet with Docker Compose': [
+        'CI passed on all five runs, including the pull request.',
+        'The pull request merged only after both checks passed.',
+        'The final image is 63.5 MB and runs as a non-root user.',
+        'The app started only after MongoDB passed its health check.',
+        'The app found MongoDB by service name on the petnet network.',
+        'MongoDB had no host port, so only the app could reach it.',
+        'Ten names and their votes survived docker compose down and up.',
+        'All 1,000 parallel requests returned HTTP 200.',
+        'With MongoDB stopped, the API returned 503 with a clear message.',
+        'The app container stayed healthy while MongoDB was down.',
+        'After MongoDB restarted, the app reconnected without a restart.',
+    ],
+}
