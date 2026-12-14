@@ -45,6 +45,8 @@ body::before { /* fade the dot grid behind content */
   transform: rotate(4deg);
   white-space: nowrap;
 }
+.stickers { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.sticker.total { background: #fff; transform: rotate(-3deg); }
 .question { margin: 14px 0 30px; font-size: 1.35rem; font-weight: 600; max-width: 36ch; }
 
 /* tug of war bar: --cat is the cat share */

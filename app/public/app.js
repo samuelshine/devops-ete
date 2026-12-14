@@ -13,6 +13,7 @@ function render(s) {
   $('dogs').textContent = fmt(dogs);
   $('title').textContent = s.title.toLowerCase();
   $('question').textContent = s.question;
+  $('total').textContent = `${fmt(total)} votes in`;
   $('version').textContent = `v${s.version}`;
   $('pod').textContent = s.pod;
   $('ver').textContent = s.version;

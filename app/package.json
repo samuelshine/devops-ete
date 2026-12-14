@@ -1,6 +1,6 @@
 {
   "name": "cats-vs-dogs",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Cats vs Dogs voting app, deployed on Kubernetes",
   "main": "src/server.js",
   "scripts": {
