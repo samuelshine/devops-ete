@@ -130,9 +130,18 @@ table([['Field', 'Details'], ['Name', 'Samuel Shine'], ['Roll Number', '2547149'
 p('Setup', style='Heading1')
 for t in INTRO: p(t)
 
-label = None; count = 0
+def flush_obs(q):
+    if q not in OBSERVED: return
+    p('Observed behaviour', style='Heading2')
+    for t in OBSERVED[q]:
+        assert len(t.split()) <= 12 and t.count('. ') == 0, t
+        para = doc.add_paragraph(); para.add_run('•  ' + t)
+        pf = para.paragraph_format; pf.space_after = Pt(2); pf.left_indent = Inches(0.3); pf.first_line_indent = Inches(-0.18)
+
+label = None; count = 0; current = None
 for it in CONTENT:
-    if it[0] == 'h1': p(it[1], style='Heading1')
+    if it[0] == 'h1':
+        flush_obs(current); current = it[1]; p(it[1], style='Heading1')
     elif it[0] == 'q':
         label = it[1]; count = 0; p(f'{it[1]}  {it[2]}', style='Heading2')
     elif it[0] == 'p': p(it[1])
@@ -148,11 +157,5 @@ for it in CONTENT:
         para = doc.add_paragraph(); para.alignment = WD_ALIGN_PARAGRAPH.CENTER
         para.add_run().add_picture(path, width=Inches(width)); para.paragraph_format.space_after = Pt(12)
 
-p('Observed behaviour', style='Heading1')
-for head, points in OBSERVED.items():
-    p(head, style='Heading2')
-    for t in points:
-        assert len(t.split()) <= 12 and t.count('. ') == 0, t
-        para = doc.add_paragraph(); para.add_run('•  ' + t)
-        pf = para.paragraph_format; pf.space_after = Pt(2); pf.left_indent = Inches(0.3); pf.first_line_indent = Inches(-0.18)
+flush_obs(current)
 out = os.path.join(ROOT, 'DevOps_ETE_Samuel_Shine.docx'); doc.save(out); print(out, len(rendered), 'screenshots')

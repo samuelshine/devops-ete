@@ -255,7 +255,7 @@ CONTENT = [
 ]
 
 OBSERVED = {
-    'Question 2.b: monitoring': [
+    'Question 2.b: Monitoring and alerting': [
         'Under the spike, both pods hit their 250m CPU limit.',
         'Node.js runs on one thread, so CPU work blocked health checks.',
         'Liveness probes timed out and Kubernetes restarted each pod twice.',
@@ -269,7 +269,7 @@ OBSERVED = {
         'CatsVsDogsDown fired after 30 seconds and resolved on recovery.',
         'An autoscaler and a longer liveness timeout would prevent these restarts.',
     ],
-    'Question 3: Name My Pet with Docker Compose': [
+    'Question 3: Node.js app with Git, GitHub Actions and Docker Compose': [
         'CI passed on all five runs, including the pull request.',
         'The pull request merged only after both checks passed.',
         'The final image is 63.5 MB and runs as a non-root user.',
