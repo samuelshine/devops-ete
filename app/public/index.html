@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cats vs dogs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1 class="wordmark" id="title">cats vs dogs</h1>
+    <span class="sticker version" id="version">v—</span>
+  </header>
+
+  <p class="question" id="question">settle it once and for all.</p>
+
+  <section class="tug" aria-label="current score">
+    <div class="tug-bar" id="bar" style="--cat: 50%">
+      <div class="tug-cat"><span>🐈 team cat</span><b id="cat-pct">50%</b></div>
+      <div class="tug-dog"><b id="dog-pct">50%</b><span>team dog 🐕</span></div>
+      <span class="seam" id="seam" hidden></span>
+    </div>
+  </section>
+
+  <section class="ballot">
+    <button class="pick pick-cat" data-animal="cats">
+      <span class="emoji" aria-hidden="true">🐈</span>
+      <span class="pick-label">vote cats</span>
+      <span class="pick-count"><b id="cats">0</b>votes</span>
+    </button>
+    <span class="vs" aria-hidden="true">vs</span>
+    <button class="pick pick-dog" data-animal="dogs">
+      <span class="emoji" aria-hidden="true">🐕</span>
+      <span class="pick-label">vote dogs</span>
+      <span class="pick-count"><b id="dogs">0</b>votes</span>
+    </button>
+  </section>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+  <section class="lower">
+    <div class="feed" id="feed-wrap" hidden>
+      <h2>just voted</h2>
+      <ol id="feed"></ol>
+    </div>
+    <dl class="backstage" aria-label="deployment details">
+      <div><dt>served by pod</dt><dd id="pod">—</dd></div>
+      <div><dt>app version</dt><dd id="ver">—</dd></div>
+      <div><dt>votes stored in</dt><dd id="storage">—</dd></div>
+      <div><dt>environment</dt><dd id="env">—</dd></div>
+    </dl>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
