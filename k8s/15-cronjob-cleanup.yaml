@@ -1,0 +1,28 @@
+# Q1.b: scheduled data clean-up: every 2 minutes, trim the recent-votes log in Redis.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cleanup-recent-votes
+  namespace: cats-dogs
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cleanup
+              image: samuelshine/cats-vs-dogs:2.0.0
+              command: ["node", "scripts/cleanup.js"]
+              envFrom:
+                - configMapRef: { name: cats-vs-dogs-config }
+              env:
+                - name: REDIS_PASSWORD
+                  valueFrom: { secretKeyRef: { name: cats-vs-dogs-db, key: REDIS_PASSWORD } }
+              resources:
+                limits: { cpu: 100m, memory: 64Mi }

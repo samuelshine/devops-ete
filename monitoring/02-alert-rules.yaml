@@ -1,0 +1,50 @@
+# Q2.b: alert rules for the Cats vs Dogs production release.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cats-vs-dogs-alerts
+  namespace: cats-dogs-prod
+  labels: { app: cats-vs-dogs }
+spec:
+  groups:
+    - name: cats-vs-dogs.availability
+      rules:
+        - alert: CatsVsDogsDown
+          expr: |
+            (sum(up{namespace="cats-dogs-prod", job="cats-vs-dogs"}) or vector(0)) == 0
+          for: 30s
+          labels: { severity: critical, team: operations, namespace: cats-dogs-prod }
+          annotations:
+            summary: "Cats vs Dogs is down: no pod is serving traffic."
+            description: "Deployment cats-vs-dogs in cats-dogs-prod has 0 available replicas, or Prometheus cannot scrape any app pod."
+        - alert: CatsVsDogsPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="cats-dogs-prod", container="web"}[5m]) > 2
+          for: 0m
+          labels: { severity: warning, team: operations, namespace: cats-dogs-prod }
+          annotations:
+            summary: "Pod {{ $labels.pod }} restarted {{ $value | humanize }} times in 5 minutes."
+            description: "The web container is crash-looping or failing its liveness probe."
+    - name: cats-vs-dogs.resources
+      rules:
+        - alert: CatsVsDogsHighCPU
+          expr: |
+            sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="cats-dogs-prod", container="web"}[1m]))
+            /
+            sum by (pod) (kube_pod_container_resource_limits{namespace="cats-dogs-prod", container="web", resource="cpu"})
+            > 0.8
+          for: 1m
+          labels: { severity: warning, team: operations, namespace: cats-dogs-prod }
+          annotations:
+            summary: "Pod {{ $labels.pod }} is using {{ $value | humanizePercentage }} of its CPU limit."
+            description: "CPU above 80% of the 250m limit for over 1 minute; the pod is being throttled and responses slow down."
+        - alert: CatsVsDogsHighMemory
+          expr: |
+            sum by (pod) (container_memory_working_set_bytes{namespace="cats-dogs-prod", container="web"})
+            /
+            sum by (pod) (kube_pod_container_resource_limits{namespace="cats-dogs-prod", container="web", resource="memory"})
+            > 0.8
+          for: 1m
+          labels: { severity: warning, team: operations, namespace: cats-dogs-prod }
+          annotations:
+            summary: "Pod {{ $labels.pod }} is using {{ $value | humanizePercentage }} of its memory limit."
+            description: "Memory above 80% of the 128Mi limit; the pod may be OOM-killed."

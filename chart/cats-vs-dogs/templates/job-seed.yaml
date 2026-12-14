@@ -1,0 +1,28 @@
+{{- if .Values.seed.enabled }}
+# runs once after the first install
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "cvd.name" . }}-seed
+  labels: {{- include "cvd.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 5
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: seed
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command: ["node", "scripts/seed.js"]
+          envFrom:
+            - configMapRef: { name: {{ include "cvd.name" . }}-config }
+          env:
+            - { name: SEED_CATS, value: {{ .Values.seed.cats | quote }} }
+            - { name: SEED_DOGS, value: {{ .Values.seed.dogs | quote }} }
+            {{- include "cvd.redisEnv" . | nindent 12 }}
+          resources:
+            limits: { cpu: 100m, memory: 64Mi }
+{{- end }}

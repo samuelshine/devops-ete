@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "cvd.name" . }}-cleanup
+  labels: {{- include "cvd.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.cleanup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cleanup
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              command: ["node", "scripts/cleanup.js"]
+              envFrom:
+                - configMapRef: { name: {{ include "cvd.name" . }}-config }
+              env:
+                {{- include "cvd.redisEnv" . | nindent 16 }}
+              resources:
+                limits: { cpu: 100m, memory: 64Mi }

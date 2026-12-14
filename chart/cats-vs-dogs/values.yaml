@@ -1,0 +1,43 @@
+replicaCount: 2
+
+image:
+  repository: samuelshine/cats-vs-dogs
+  tag: "2.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+# non-sensitive settings -> ConfigMap
+config:
+  title: "cats vs dogs"
+  question: "the internet's oldest beef. pick a side."
+  environment: "production (helm)"
+  keepRecent: 20
+
+# credentials -> Secret. Never commit a real password: pass it with
+#   --set db.password=$REDIS_PASSWORD
+db:
+  user: voteapp
+  password: ""
+
+resources:
+  requests: { cpu: 100m, memory: 64Mi }
+  limits:   { cpu: 250m, memory: 128Mi }
+
+redis:
+  image: redis:7-alpine
+
+seed:
+  enabled: true
+  cats: 120
+  dogs: 95
+
+cleanup:
+  schedule: "*/2 * * * *"
+
+# Prometheus Operator objects (needs kube-prometheus-stack)
+monitoring:
+  enabled: false
+  alertWebhook: ""   # Alertmanager sends notifications here

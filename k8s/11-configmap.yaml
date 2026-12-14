@@ -1,0 +1,13 @@
+# Q1.b: non-sensitive settings, injected into the app as environment variables.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cats-vs-dogs-config
+  namespace: cats-dogs
+data:
+  APP_TITLE: "cats vs dogs"
+  POLL_QUESTION: "the internet's oldest beef. pick a side."
+  APP_ENV: "kubernetes"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  KEEP_RECENT: "20"

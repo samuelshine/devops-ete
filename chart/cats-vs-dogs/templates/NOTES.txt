@@ -1,0 +1,2 @@
+Cats vs Dogs {{ .Values.image.tag }} is deployed as release {{ .Release.Name }} (revision {{ .Release.Revision }}).
+Open it:  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "cvd.name" . }} 8111:{{ .Values.service.port }}

@@ -1,0 +1,30 @@
+# Q2.a: Jenkins deploys with its own ServiceAccount, limited to the cats-dogs-jenkins namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cats-dogs-jenkins
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: jenkins-deployer
+  namespace: cats-dogs-jenkins
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: jenkins-deployer-token
+  namespace: cats-dogs-jenkins
+  annotations:
+    kubernetes.io/service-account.name: jenkins-deployer
+type: kubernetes.io/service-account-token
+---
+# the built-in "admin" ClusterRole, granted only inside cats-dogs-jenkins
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jenkins-deployer-admin
+  namespace: cats-dogs-jenkins
+subjects:
+  - { kind: ServiceAccount, name: jenkins-deployer, namespace: cats-dogs-jenkins }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: admin }

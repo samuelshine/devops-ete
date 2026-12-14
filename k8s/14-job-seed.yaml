@@ -1,0 +1,25 @@
+# Q1.b: one-time background task: load the launch poll results into Redis.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed-votes
+  namespace: cats-dogs
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: seed
+          image: samuelshine/cats-vs-dogs:2.0.0
+          command: ["node", "scripts/seed.js"]
+          envFrom:
+            - configMapRef: { name: cats-vs-dogs-config }
+          env:
+            - { name: SEED_CATS, value: "120" }
+            - { name: SEED_DOGS, value: "95" }
+            - name: REDIS_PASSWORD
+              valueFrom: { secretKeyRef: { name: cats-vs-dogs-db, key: REDIS_PASSWORD } }
+          resources:
+            limits: { cpu: 100m, memory: 64Mi }

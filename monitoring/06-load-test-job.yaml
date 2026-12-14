@@ -1,0 +1,24 @@
+# Q2.b: simulated traffic spike. 16 workers vote, load the page and hit /api/burn (150 ms CPU each)
+# for 4 minutes, pushing the pods to their 250m CPU limit.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: traffic-spike
+  namespace: cats-dogs-prod
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 900
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: traffic
+          image: samuelshine/cats-vs-dogs:2.0.0
+          command: ["node", "scripts/traffic.js"]
+          env:
+            - { name: TARGET, value: "http://cats-vs-dogs" }
+            - { name: WORKERS, value: "16" }
+            - { name: SECONDS, value: "240" }
+            - { name: BURN_MS, value: "150" }
+          resources:
+            limits: { cpu: 500m, memory: 128Mi }

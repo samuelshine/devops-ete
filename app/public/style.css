@@ -106,7 +106,7 @@ body::before { /* fade the dot grid behind content */
 
 .toast { min-height: 1.6em; margin: 22px 0 0; font-weight: 600; text-align: center; }
 
-.lower { display: grid; grid-template-columns: 1fr; gap: 26px; margin-top: 18px; }
+.lower { display: grid; grid-template-columns: 1fr; align-items: start; gap: 26px; margin-top: 18px; }
 .lower:has(.feed:not([hidden])) { grid-template-columns: 1fr 1.5fr; }
 .feed h2 { margin: 0 0 10px; font-size: 1.25rem; }
 .feed ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

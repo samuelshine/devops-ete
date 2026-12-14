@@ -1,0 +1,20 @@
+# Q2.b: Alertmanager route for alerts from cats-dogs-prod -> ops alert inbox webhook.
+# (The operator scopes this route to namespace="cats-dogs-prod" automatically.)
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: cats-vs-dogs-ops
+  namespace: cats-dogs-prod
+  labels: { app: cats-vs-dogs }
+spec:
+  route:
+    receiver: ops-inbox
+    groupBy: [alertname]
+    groupWait: 10s
+    groupInterval: 30s
+    repeatInterval: 5m
+  receivers:
+    - name: ops-inbox
+      webhookConfigs:
+        - url: http://alert-inbox.cats-dogs-prod.svc/alerts
+          sendResolved: true

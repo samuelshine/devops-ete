@@ -1,0 +1,8 @@
+apiVersion: v2
+name: cats-vs-dogs
+description: Cats vs Dogs voting app with Redis, seed Job, clean-up CronJob and monitoring objects
+type: application
+version: 1.0.0
+appVersion: "2.0.0"
+maintainers:
+  - name: Samuel Shine

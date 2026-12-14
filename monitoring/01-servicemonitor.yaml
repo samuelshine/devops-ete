@@ -1,0 +1,17 @@
+# Q2.b: tells Prometheus to scrape the app's /metrics endpoint (prom-client exporter) every 15s.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cats-vs-dogs
+  namespace: cats-dogs-prod
+  labels: { app: cats-vs-dogs }
+spec:
+  selector:
+    matchLabels: { app: cats-vs-dogs, release: cats-vs-dogs }
+  namespaceSelector:
+    matchNames: [cats-dogs-prod]
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
